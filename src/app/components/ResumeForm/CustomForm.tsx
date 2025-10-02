@@ -1,49 +1,69 @@
-import { Form } from "components/ResumeForm/Form";
-import { BulletListIconButton } from "components/ResumeForm/Form/IconButton";
-import { BulletListTextarea } from "components/ResumeForm/Form/InputGroup";
+import { Form, FormSection } from "components/ResumeForm/Form";
+import {
+  Input,
+  BulletListTextarea,
+} from "components/ResumeForm/Form/InputGroup";
+import type { CreateHandleChangeArgsWithDescriptions } from "components/ResumeForm/types";
 import { useAppDispatch, useAppSelector } from "lib/redux/hooks";
 import { changeCustom, selectCustom } from "lib/redux/resumeSlice";
-import {
-  selectShowBulletPoints,
-  changeShowBulletPoints,
-} from "lib/redux/settingsSlice";
+import type { ResumeCustom } from "lib/redux/types";
 
 export const CustomForm = () => {
-  const custom = useAppSelector(selectCustom);
+  const customSectionsRaw = useAppSelector(selectCustom);
   const dispatch = useAppDispatch();
-  const { descriptions } = custom;
-  const form = "custom";
-  const showBulletPoints = useAppSelector(selectShowBulletPoints(form));
 
-  const handleCustomChange = (field: "descriptions", value: string[]) => {
-    dispatch(changeCustom({ field, value }));
-  };
+  const customSections = Array.isArray(customSectionsRaw) 
+    ? customSectionsRaw 
+    : [{ title: "", descriptions: (customSectionsRaw as any)?.descriptions || [] }];
 
-  const handleShowBulletPoints = (value: boolean) => {
-    dispatch(changeShowBulletPoints({ field: form, value }));
-  };
+  const showDelete = customSections.length > 1;
 
   return (
-    <Form form={form}>
-      <div className="col-span-full grid grid-cols-6 gap-3">
-        <div className="relative col-span-full">
-          <BulletListTextarea
-            label="Custom Textbox"
-            labelClassName="col-span-full"
-            name="descriptions"
-            placeholder="Bullet points"
-            value={descriptions}
-            onChange={handleCustomChange}
-            showBulletPoints={showBulletPoints}
-          />
-          <div className="absolute left-[7.7rem] top-[0.07rem]">
-            <BulletListIconButton
-              showBulletPoints={showBulletPoints}
-              onClick={handleShowBulletPoints}
+    <Form form="custom" addButtonText="Add Custom Section">
+      {customSections.map(({ title, descriptions }, idx) => {
+        const handleCustomChange = (
+          ...[
+            field,
+            value,
+          ]: CreateHandleChangeArgsWithDescriptions<ResumeCustom>
+        ) => {
+          // TS doesn't support passing union type to single call signature
+          // https://github.com/microsoft/TypeScript/issues/54027
+          // any is used here as a workaround
+          dispatch(changeCustom({ idx, field, value } as any));
+        };
+        const showMoveUp = idx !== 0;
+        const showMoveDown = idx !== customSections.length - 1;
+
+        return (
+          <FormSection
+            key={idx}
+            form="custom"
+            idx={idx}
+            showMoveUp={showMoveUp}
+            showMoveDown={showMoveDown}
+            showDelete={showDelete}
+            deleteButtonTooltipText="Delete custom section"
+          >
+            <Input
+              label="Section Title"
+              labelClassName="col-span-full"
+              name="title"
+              placeholder="Awards, Certifications, etc."
+              value={title}
+              onChange={handleCustomChange}
             />
-          </div>
-        </div>
-      </div>
+            <BulletListTextarea
+              label="Description"
+              labelClassName="col-span-full"
+              name="descriptions"
+              placeholder="Bullet points"
+              value={descriptions}
+              onChange={handleCustomChange}
+            />
+          </FormSection>
+        );
+      })}
     </Form>
   );
 };

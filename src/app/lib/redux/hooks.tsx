@@ -39,12 +39,25 @@ export const useSetInitialStore = () => {
     const state = loadStateFromLocalStorage();
     if (!state) return;
     if (state.resume) {
+      let resumeToMerge = state.resume;
+      if (resumeToMerge.custom && !Array.isArray(resumeToMerge.custom)) {
+        resumeToMerge = {
+          ...resumeToMerge,
+          custom: [
+            {
+              title: "",
+              descriptions: resumeToMerge.custom.descriptions || [],
+            },
+          ],
+        };
+      }
+      
       // We merge the initial state with the stored state to ensure
       // backward compatibility, since new fields might be added to
       // the initial state over time.
       const mergedResumeState = deepMerge(
         initialResumeState,
-        state.resume
+        resumeToMerge
       ) as Resume;
       dispatch(setResume(mergedResumeState));
     }
@@ -55,5 +68,5 @@ export const useSetInitialStore = () => {
       ) as Settings;
       dispatch(setSettings(mergedSettingsState));
     }
-  }, []);
+  }, [dispatch]);
 };

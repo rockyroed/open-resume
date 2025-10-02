@@ -3,6 +3,7 @@ import type { RootState } from "lib/redux/store";
 import type {
   FeaturedSkill,
   Resume,
+  ResumeCustom,
   ResumeEducation,
   ResumeProfile,
   ResumeProject,
@@ -50,7 +51,8 @@ export const initialSkills: ResumeSkills = {
   descriptions: [],
 };
 
-export const initialCustom = {
+export const initialCustom: ResumeCustom = {
+  title: "",
   descriptions: [],
 };
 
@@ -60,7 +62,7 @@ export const initialResumeState: Resume = {
   educations: [initialEducation],
   projects: [initialProject],
   skills: initialSkills,
-  custom: initialCustom,
+  custom: [initialCustom],
 };
 
 // Keep the field & value type in sync with CreateHandleChangeArgsWithDescriptions (components\ResumeForm\types.ts)
@@ -136,10 +138,17 @@ export const resumeSlice = createSlice({
     },
     changeCustom: (
       draft,
-      action: PayloadAction<{ field: "descriptions"; value: string[] }>
+      action: PayloadAction<
+        | { field: "descriptions"; idx: number; value: string[] }
+        | { field: "title"; idx: number; value: string }
+      >
     ) => {
-      const { value } = action.payload;
-      draft.custom.descriptions = value;
+      const { field, idx, value } = action.payload;
+      if (field === "descriptions") {
+        draft.custom[idx].descriptions = value;
+      } else {
+        draft.custom[idx].title = value;
+      }
     },
     addSectionInForm: (draft, action: PayloadAction<{ form: ShowForm }>) => {
       const { form } = action.payload;
@@ -156,6 +165,10 @@ export const resumeSlice = createSlice({
           draft.projects.push(structuredClone(initialProject));
           return draft;
         }
+        case "custom": {
+          draft.custom.push(structuredClone(initialCustom));
+          return draft;
+        }
       }
     },
     moveSectionInForm: (
@@ -167,7 +180,7 @@ export const resumeSlice = createSlice({
       }>
     ) => {
       const { form, idx, direction } = action.payload;
-      if (form !== "skills" && form !== "custom") {
+      if (form !== "skills") {
         if (
           (idx === 0 && direction === "up") ||
           (idx === draft[form].length - 1 && direction === "down")
@@ -190,7 +203,7 @@ export const resumeSlice = createSlice({
       action: PayloadAction<{ form: ShowForm; idx: number }>
     ) => {
       const { form, idx } = action.payload;
-      if (form !== "skills" && form !== "custom") {
+      if (form !== "skills") {
         draft[form].splice(idx, 1);
       }
     },

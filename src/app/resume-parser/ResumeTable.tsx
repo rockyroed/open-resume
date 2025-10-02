@@ -121,6 +121,23 @@ export const ResumeTable = ({ resume }: { resume: Resume }) => {
         ))}
         <TableRowHeader>Skills</TableRowHeader>
         <TableRow label="Descriptions" value={skills} />
+        {resume.custom.length > 0 && (
+          <TableRowHeader>Custom Sections</TableRowHeader>
+        )}
+        {resume.custom.map((customSection, idx) => (
+          <Fragment key={idx}>
+            <TableRow label="Title" value={customSection.title} />
+            <TableRow
+              label="Descriptions"
+              value={customSection.descriptions}
+              className={
+                resume.custom.length - 1 !== 0 &&
+                idx !== resume.custom.length - 1 &&
+                "!border-b-4"
+              }
+            />
+          </Fragment>
+        ))}
       </tbody>
     </table>
   );

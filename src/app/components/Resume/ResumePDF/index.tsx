@@ -83,12 +83,17 @@ export const ResumePDF = ({
       />
     ),
     custom: () => (
-      <ResumePDFCustom
-        heading={formToHeading["custom"]}
-        custom={custom}
-        themeColor={themeColor}
-        showBulletPoints={showBulletPoints["custom"]}
-      />
+      <>
+        {custom.map((customSection, idx) => (
+          <ResumePDFCustom
+            key={idx}
+            heading={customSection.title || formToHeading["custom"]}
+            custom={customSection}
+            themeColor={themeColor}
+            showBulletPoints={showBulletPoints["custom"]}
+          />
+        ))}
+      </>
     ),
   };
 

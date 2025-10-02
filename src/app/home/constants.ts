@@ -84,9 +84,12 @@ export const END_HOME_RESUME: Resume = {
       "Soft: Teamwork, Creative Problem Solving, Communication, Learning Mindset, Agile",
     ],
   },
-  custom: {
-    descriptions: [],
-  },
+  custom: [
+    {
+      title: "",
+      descriptions: [],
+    },
+  ],
 };
 
 export const START_HOME_RESUME: Resume = {
@@ -103,7 +106,10 @@ export const START_HOME_RESUME: Resume = {
     })),
     descriptions: [],
   },
-  custom: {
-    descriptions: [],
-  },
+  custom: [
+    {
+      title: "",
+      descriptions: [],
+    },
+  ],
 };
